@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>待辦小助手</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="page-wrapper">
+        <header class="hero">
+            <div>
+                <p class="hero-tag">Smart Daily Planner</p>
+                <h1>待辦小助手</h1>
+                <p class="hero-text">幫助你整理工作、學習、生活與個人計畫，清楚掌握每天的重要任務與整體進度。</p>
+            </div>
+            <div class="hero-overview">
+                <div class="hero-pill">
+                    <span>今天日期</span>
+                    <strong id="today-date-text">--</strong>
+                </div>
+                <div class="hero-pill">
+                    <span>待處理任務</span>
+                    <strong id="pending-tasks-text">0</strong>
+                </div>
+                <div class="hero-pill">
+                    <span>下一個截止</span>
+                    <strong id="next-deadline-text">尚無資料</strong>
+                </div>
+            </div>
+        </header>
+
+        <main class="dashboard">
+            <section class="panel form-panel">
+                <h2>新增待辦事項</h2>
+                <form id="task-form" class="task-form">
+                    <div class="form-grid">
+                        <label>
+                            任務名稱
+                            <input type="text" id="task-title" placeholder="例如：整理報告、回覆信件、採買生活用品" required>
+                        </label>
+
+                        <label>
+                            任務分類
+                            <select id="task-category" required>
+                                <option value="工作">工作</option>
+                                <option value="學習">學習</option>
+                                <option value="生活">生活</option>
+                                <option value="健康">健康</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            截止日期
+                            <input type="date" id="task-deadline" required>
+                        </label>
+
+                        <label>
+                            截止時間
+                            <input type="time" id="task-deadline-time" required>
+                        </label>
+
+                        <label>
+                            執行狀態
+                            <select id="task-status">
+                                <option value="未開始">未開始</option>
+                                <option value="進行中">進行中</option>
+                                <option value="已完成">已完成</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            重要程度
+                            <select id="task-priority" required>
+                                <option value="普通">普通</option>
+                                <option value="重要">重要</option>
+                                <option value="緊急">緊急</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <label class="full-width">
+                        備註內容
+                        <textarea id="task-note" rows="4" placeholder="可輸入提醒事項、執行步驟、會議重點或其他備註"></textarea>
+                    </label>
+
+                    <div class="form-actions">
+                        <button type="submit" class="primary-btn" id="submit-task-button">新增任務</button>
+                        <button type="button" class="secondary-btn hidden" id="cancel-edit-button">取消編輯</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="summary-grid">
+                <article class="panel summary-card today-panel">
+                    <h2>今日任務</h2>
+                    <div id="today-task-list" class="mini-task-list empty-state">
+                        今天還沒有截止的任務。
+                    </div>
+                </article>
+
+                <article class="panel summary-card overdue-panel">
+                    <h2>逾期提醒</h2>
+                    <div id="overdue-task-list" class="mini-task-list empty-state">
+                        目前沒有逾期任務，請繼續保持！
+                    </div>
+                </article>
+
+                <article class="panel summary-card progress-panel">
+                    <h2>完成率統計</h2>
+                    <div class="stats-row">
+                        <div class="stat-box">
+                            <span class="stat-label">總任務數</span>
+                            <strong id="total-tasks">0</strong>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">已完成</span>
+                            <strong id="completed-tasks">0</strong>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">完成率</span>
+                            <strong id="completion-rate">0%</strong>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">進行中</span>
+                            <strong id="in-progress-tasks">0</strong>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="progress-fill" class="progress-fill"></div>
+                    </div>
+                </article>
+            </section>
+
+            <section class="panel insights-panel">
+                <div class="insights-grid">
+                    <article class="insight-card focus-card">
+                        <h2>任務焦點</h2>
+                        <p id="focus-task-text" class="insight-main-text">目前沒有任務，先新增一筆計畫吧！</p>
+                        <span id="focus-task-meta" class="insight-sub-text">系統會優先提醒最接近截止日且重要的任務。</span>
+                    </article>
+
+                    <article class="insight-card quick-card">
+                        <h2>快速操作</h2>
+                        <div class="quick-actions">
+                            <button type="button" id="clear-completed-button" class="secondary-btn">清除已完成</button>
+                            <button type="button" id="clear-all-button" class="secondary-btn danger-outline-btn">清除全部任務</button>
+                            <button type="button" id="export-button" class="secondary-btn">匯出資料</button>
+                            <label for="import-file-input" class="secondary-btn import-label">匯入資料</label>
+                            <input type="file" id="import-file-input" accept="application/json" hidden>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section class="panel tips-panel">
+                <div class="tips-grid">
+                    <article class="tip-card">
+                        <h2>使用小提醒</h2>
+                        <ul>
+                            <li>可依分類、狀態、截止時間與重要程度快速整理任務。</li>
+                            <li>完成任務後可直接標記完成，完成率會自動更新。</li>
+                            <li>建議定期匯出資料，方便備份你的待辦紀錄。</li>
+                        </ul>
+                    </article>
+
+                    <article class="tip-card">
+                        <h2>目前清單狀態</h2>
+                        <p id="list-summary-text" class="tip-summary-text">目前尚未建立任務。</p>
+                    </article>
+                </div>
+            </section>
+
+            <section class="panel list-panel">
+                <div class="list-header">
+                    <h2>任務清單</h2>
+                    <div class="toolbar-grid">
+                        <label class="filter-box">
+                            分類篩選
+                            <select id="category-filter">
+                                <option value="全部">全部</option>
+                                <option value="工作">工作</option>
+                                <option value="學習">學習</option>
+                                <option value="生活">生活</option>
+                                <option value="健康">健康</option>
+                            </select>
+                        </label>
+
+                        <label class="filter-box">
+                            狀態篩選
+                            <select id="status-filter">
+                                <option value="全部">全部</option>
+                                <option value="未開始">未開始</option>
+                                <option value="進行中">進行中</option>
+                                <option value="已完成">已完成</option>
+                            </select>
+                        </label>
+
+                        <label class="filter-box">
+                            排序方式
+                            <select id="sort-filter">
+                                <option value="latest">最新建立</option>
+                                <option value="deadline-asc">截止日由近到遠</option>
+                                <option value="deadline-desc">截止日由遠到近</option>
+                                <option value="priority">依重要程度</option>
+                            </select>
+                        </label>
+
+                        <label class="filter-box search-box">
+                            搜尋任務
+                            <input type="text" id="search-input" placeholder="搜尋任務名稱或備註內容">
+                        </label>
+                    </div>
+                </div>
+
+                <div id="task-list" class="task-list empty-state">
+                    目前尚未新增任務，快來建立第一個待辦事項吧！
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
